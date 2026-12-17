@@ -6,7 +6,7 @@ import type { DemoUser } from "./users";
 // The passwords are visible to anyone who looks at the site's code: fine for a
 // demo with made-up accounts, never for real ones.
 
-// Parts: based on the sample in the brief, plus extra rows. Two sample rows are
+// Parts: based on a sample parts list, plus extra rows. Two sample rows are
 // left out on purpose because they're bad data the upload skips:
 //   EXH-7710 has no list price; BRK-1042 appears twice at different prices
 //   (we keep the first, 48.50, here).

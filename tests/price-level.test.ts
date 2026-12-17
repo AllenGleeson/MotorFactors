@@ -20,7 +20,7 @@ beforeEach(() => {
 
 describe("price levels", () => {
   it("take 10%, 15% and 20% off the list price", () => {
-    // BRK-1042 from the brief: list price €48.50
+    // BRK-1042: list price €48.50
     expect(priceForLevel(4850, "bronze")).toBe(4365);
     expect(priceForLevel(4850, "silver")).toBe(4123); // €41.225 rounds to €41.23
     expect(priceForLevel(4850, "gold")).toBe(3880);

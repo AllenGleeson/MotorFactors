@@ -1,6 +1,6 @@
 // Uploading parts from a CSV: reading the file, sorting good rows from bad, and
 // saving the good ones. Uses the sample files in test-data, the same ones a
-// reviewer can upload in the demo.
+// visitor can upload in the demo.
 
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";

@@ -37,7 +37,7 @@ yarn-error.log*
 # vercel
 .vercel
 
-# local notes and the job brief: kept locally, not published
+# local notes: not published
 /docs/
 
 # created by an editor extension, not part of the project

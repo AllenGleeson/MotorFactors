@@ -1,8 +1,9 @@
 # Ballykeel Motor Factors: trade price checker
 
-A take-home project for the WDI Junior Developer role. Ballykeel Motor Factors (a made-up
-supplier) sells parts to garages, mechanics and body shops. Each trade customer is on a price
-level: Bronze (10% off list), Silver (15%) or Gold (20%). All prices are ex VAT.
+A trade price checker for Ballykeel Motor Factors, a made-up supplier that sells parts to
+garages, mechanics and body shops. Customers log in to look up parts at their own price, and
+staff upload the parts list and manage customers. Each trade customer is on a price level:
+Bronze (10% off list), Silver (15%) or Gold (20%). All prices are ex VAT.
 
 **Live demo:** https://allengleeson.github.io/MotorFactors/
 

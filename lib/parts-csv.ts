@@ -1,7 +1,7 @@
 // Reads and checks a parts CSV uploaded by staff. Pure (no server or database
 // code), so it's easy to test on its own.
 //
-// Expected format (the same as the sample in the brief):
+// Expected format:
 //   part_number,description,list_price,stock
 //   BRK-1042,Front brake pads Ford Focus 2015-2018,48.50,22
 //
