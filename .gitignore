@@ -37,8 +37,8 @@ yarn-error.log*
 # vercel
 .vercel
 
-# the job brief: kept locally, not published
-/docs/WDI Junior Developer Practical Task.pdf
+# local notes and the job brief: kept locally, not published
+/docs/
 
 # created by an editor extension, not part of the project
 /.github/modernize/

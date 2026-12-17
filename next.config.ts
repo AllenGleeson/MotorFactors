@@ -1,15 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  experimental: {
-    // Parts CSVs are capped at 1 MB (lib/parts-csv.ts). The rows are sent to the
-    // server as JSON, which is a bit bigger than the file, so allow some room
-    // over the default 1 MB limit.
-    serverActions: { bodySizeLimit: "2mb" },
-  },
+  // Build a static site (HTML, CSS and JavaScript files in `out/`) for GitHub Pages,
+  // which can't run a server. Cache Components and Partial Prefetching don't work
+  // with static export, so they're left off.
+  output: "export",
+  // GitHub Pages serves the site under /<repo-name>/. The deploy workflow sets this
+  // (.github/workflows/deploy.yml); locally it's empty, so the site is at /.
+  basePath: process.env.PAGES_BASE_PATH || "",
+  // /staff/products/ → staff/products/index.html, which GitHub Pages serves directly.
+  trailingSlash: true,
   turbopack: {
     rules: {
       "*.css": {

@@ -1,4 +1,4 @@
-import type { PriceLevel } from "@/lib/users"; // type only: lib/users is server-only
+import type { PriceLevel } from "@/lib/users";
 import { LEVEL_DISCOUNT_PERCENT } from "@/lib/pricing";
 
 // Colours for each level, shared with the level picker (app/ui/level-select.tsx).

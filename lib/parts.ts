@@ -1,15 +1,9 @@
-import "server-only";
 import type { SortDir } from "./table-params";
 import type { ParsedPart } from "./parts-csv";
+import { getDb, saveDb } from "./demo-db";
 
-// TEMPORARY: starting parts kept in code (and uploads kept in memory) until the
-// database is added, so everything resets when the server restarts.
-// Based on the sample in the brief, plus extra rows. Two sample rows are left out
-// on purpose because they're bad data the upload skips:
-//   EXH-7710 has no list price; BRK-1042 appears twice at different prices
-//   (we keep the first, 48.50, here).
-// The sample's rows are dated as a recent upload; the extra rows as an earlier one.
-// Two parts start unpublished so the publish/unpublish actions have something to show.
+// The parts list. The starting parts are in lib/seed-data.ts; changes are kept in
+// this browser (lib/demo-db.ts) because GitHub Pages has no server or database.
 
 export type Part = {
   partNumber: string;
@@ -20,58 +14,37 @@ export type Part = {
   published: boolean; // unpublished parts are hidden from customers
 };
 
-const parts: Part[] = [
-  { partNumber: "BRK-1042", description: "Front brake pads Ford Focus 2015-2018", listPriceCents: 4850, stock: 22, uploadedAt: "2026-12-15", published: true },
-  { partNumber: "BRK-1043", description: "Rear brake pads Ford Focus 2015-2018", listPriceCents: 3990, stock: 14, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "BRK-2210", description: "Front brake discs (pair) VW Golf Mk7", listPriceCents: 8900, stock: 8, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "FLT-0310", description: "Oil filter VW 1.6 TDI", listPriceCents: 995, stock: 140, uploadedAt: "2026-12-15", published: true },
-  { partNumber: "FLT-0420", description: "Air filter Toyota Yaris 2011-2020", listPriceCents: 1240, stock: 35, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "FLT-0515", description: "Cabin pollen filter Skoda Octavia 2013-2020", listPriceCents: 1175, stock: 0, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "FLT-0611", description: "Fuel filter Ford Transit 2.2 TDCi", listPriceCents: 2460, stock: 18, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "BAT-0075", description: "075 car battery 12V 60Ah", listPriceCents: 11200, stock: 6, uploadedAt: "2026-12-15", published: true },
-  { partNumber: "BAT-0096", description: "096 car battery 12V 70Ah", listPriceCents: 12800, stock: 4, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "WPR-2400", description: "Wiper blade 24 inch", listPriceCents: 1420, stock: 0, uploadedAt: "2026-12-15", published: true },
-  { partNumber: "WPR-1800", description: "Wiper blade 18 inch", listPriceCents: 1190, stock: 26, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "CLT-5531", description: "Clutch kit Toyota Corolla 2009-2013", listPriceCents: 26500, stock: 3, uploadedAt: "2026-12-15", published: true },
-  { partNumber: "CLT-5620", description: "Clutch kit VW Golf 1.6 TDI 2009-2012", listPriceCents: 28900, stock: 0, uploadedAt: "2026-12-01", published: false },
-  { partNumber: "EXH-7700", description: "Exhaust clamp 45mm", listPriceCents: 580, stock: 30, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "SPK-1100", description: "Spark plug NGK iridium", listPriceCents: 940, stock: 200, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "BLB-0055", description: "H7 headlight bulb 55W", listPriceCents: 650, stock: 75, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "OIL-5W30", description: "Engine oil 5W-30 fully synthetic 5L", listPriceCents: 4200, stock: 48, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "TMB-3301", description: "Timing belt kit Ford 1.6 Duratec", listPriceCents: 14500, stock: 2, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "SHK-4410", description: "Front shock absorber Nissan Qashqai 2014-2021", listPriceCents: 7630, stock: 5, uploadedAt: "2026-12-01", published: true },
-  { partNumber: "ALT-9020", description: "Alternator Renault Megane 1.5 dCi", listPriceCents: 31000, stock: 1, uploadedAt: "2026-12-01", published: false },
-];
 
 export function listParts(): Part[] {
-  return parts;
+  return getDb().parts;
 }
 
-// Bulk changes for staff. TEMPORARY: kept in memory until the database is added,
-// so they reset when the server restarts. Callers must check the person is staff
-// (see app/actions/products.ts). Each returns how many parts were actually changed.
+// Bulk changes for staff, saved in this browser. Callers must check the person is
+// staff (see app/actions/products.ts). Each returns how many parts were actually changed.
 
 export function setPartsPublished(partNumbers: string[], published: boolean): number {
   const wanted = new Set(partNumbers);
   let changed = 0;
-  for (const part of parts) {
+  for (const part of getDb().parts) {
     if (wanted.has(part.partNumber) && part.published !== published) {
       part.published = published;
       changed++;
     }
   }
+  saveDb();
   return changed;
 }
 
 export function addStock(partNumbers: string[], amount: number): number {
   const wanted = new Set(partNumbers);
   let changed = 0;
-  for (const part of parts) {
+  for (const part of getDb().parts) {
     if (wanted.has(part.partNumber)) {
       part.stock += amount;
       changed++;
     }
   }
+  saveDb();
   return changed;
 }
 
@@ -80,6 +53,8 @@ export function addStock(partNumbers: string[], amount: number): number {
 // a new part is added hidden, so staff can check it before customers see it.
 // Parts missing from the file are left alone.
 export function importParts(rows: ParsedPart[], uploadedAt: string): { added: number; updated: number } {
+  const db = getDb();
+  const parts = db.parts;
   const existing = new Map(parts.map((part) => [part.partNumber.toUpperCase(), part]));
   let added = 0;
   let updated = 0;
@@ -93,14 +68,14 @@ export function importParts(rows: ParsedPart[], uploadedAt: string): { added: nu
       added++;
     }
   }
-  lastUpload = rows.map((row) => existing.get(row.partNumber)?.partNumber ?? row.partNumber);
+  db.lastUpload = rows.map((row) => existing.get(row.partNumber)?.partNumber ?? row.partNumber);
+  saveDb();
   return { added, updated };
 }
 
 // Part numbers in the most recent upload, for the "Publish recent upload" button.
-let lastUpload: string[] = [];
 export function lastUploadPartNumbers(): string[] {
-  return lastUpload;
+  return getDb().lastUpload;
 }
 
 export type PricedPart = Part & { yourPriceCents: number };
@@ -152,6 +127,7 @@ function normalise(text: string): string {
 export function searchParts(query: string, { includeUnpublished = false } = {}): Part[] {
   // Safe by default: only staff pages pass includeUnpublished, so a customer can
   // never see an unpublished part, whatever they search for.
+  const parts = getDb().parts;
   const visible = includeUnpublished ? parts : parts.filter((part) => part.published);
   const words = query.split(/\s+/).map(normalise).filter(Boolean);
   if (words.length === 0) return visible;

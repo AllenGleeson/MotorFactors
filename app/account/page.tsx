@@ -1,6 +1,7 @@
+"use client";
+
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/session";
+import { useSearchParams } from "next/navigation";
 import type { PriceLevel } from "@/lib/users";
 import { CUSTOMER_SORT_KEYS, searchParts, sortParts } from "@/lib/parts";
 import { paginate } from "@/lib/paginate";
@@ -10,25 +11,28 @@ import { AppHeader } from "@/app/ui/app-header";
 import { LevelBadge } from "@/app/ui/level-badge";
 import { SearchBox } from "@/app/ui/search-box";
 import { NoResults, Pagination, SortHeader } from "@/app/ui/table-controls";
+import { Loading } from "@/app/ui/loading";
+import { useSessionUser } from "@/app/ui/use-demo";
 
 // At or below this, stock shows as "Low" so garages know to ring ahead.
 const LOW_STOCK_THRESHOLD = 5;
 const PAGE_SIZE = 10;
 const BASE_PATH = "/account";
 
-export default function AccountPage({ searchParams }: PageProps<"/account">) {
+export default function AccountPage() {
   return (
-    <Suspense fallback={<p className="p-10 text-center text-slate-500">Loading…</p>}>
-      <AccountHome searchParams={searchParams} />
+    <Suspense fallback={<Loading />}>
+      <AccountHome />
     </Suspense>
   );
 }
 
-async function AccountHome({ searchParams }: { searchParams: PageProps<"/account">["searchParams"] }) {
-  const user = await getCurrentUser();
-  if (!user || user.role !== "customer") redirect("/");
+function AccountHome() {
+  const user = useSessionUser("customer");
+  const searchParams = useSearchParams();
+  if (!user) return <Loading />;
 
-  const params = parseTableParams(await searchParams, CUSTOMER_SORT_KEYS);
+  const params = parseTableParams(Object.fromEntries(searchParams), CUSTOMER_SORT_KEYS);
 
   return (
     <>
@@ -69,7 +73,7 @@ function StockPill({ stock }: { stock: number }) {
   );
 }
 
-// The level comes from the logged-in user on the server, never from the browser.
+// The level comes from the logged-in customer's account.
 // Order of work: search → price → sort → cut out one page.
 function PartsTable({ level, params }: { level: PriceLevel; params: TableParams }) {
   const priced = searchParts(params.q).map((part) => ({

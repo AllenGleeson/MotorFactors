@@ -1,10 +1,14 @@
+"use client";
+
 import { Suspense, type ReactNode } from "react";
-import { requireStaff } from "@/lib/session";
+import { useSearchParams } from "next/navigation";
 import { lastUploadPartNumbers, searchParts, sortParts, STAFF_SORT_KEYS } from "@/lib/parts";
 import { paginate } from "@/lib/paginate";
 import { parseTableParams, type TableParams } from "@/lib/table-params";
 import { SearchBox } from "@/app/ui/search-box";
 import { NoResults, Pagination, SortHeader } from "@/app/ui/table-controls";
+import { Loading } from "@/app/ui/loading";
+import { useSessionUser } from "@/app/ui/use-demo";
 import { StaffHeader } from "../staff-header";
 import { BulkProductsTable } from "./bulk-products-table";
 import { UploadPartsButton } from "./upload-parts";
@@ -14,18 +18,20 @@ const BASE_PATH = "/staff/products";
 // With no sort in the URL, show the most recently uploaded parts first.
 const DEFAULT_SORT = { sort: "uploaded", dir: "desc" } as const;
 
-export default function StaffProductsPage({ searchParams }: PageProps<"/staff/products">) {
+export default function StaffProductsPage() {
   return (
-    <Suspense fallback={<p className="p-10 text-center text-slate-500">Loading…</p>}>
-      <StaffProducts searchParams={searchParams} />
+    <Suspense fallback={<Loading />}>
+      <StaffProducts />
     </Suspense>
   );
 }
 
 // Staff see the raw CSV data (list price, exact stock) plus when it was uploaded.
-async function StaffProducts({ searchParams }: { searchParams: PageProps<"/staff/products">["searchParams"] }) {
-  const user = await requireStaff();
-  const params = parseTableParams(await searchParams, STAFF_SORT_KEYS, DEFAULT_SORT);
+function StaffProducts() {
+  const user = useSessionUser("staff");
+  const searchParams = useSearchParams();
+  if (!user) return <Loading />;
+  const params = parseTableParams(Object.fromEntries(searchParams), STAFF_SORT_KEYS, DEFAULT_SORT);
 
   return (
     <>

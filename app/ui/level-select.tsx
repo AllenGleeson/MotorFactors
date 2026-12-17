@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import type { PriceLevel } from "@/lib/users"; // type only: lib/users is server-only
+import type { PriceLevel } from "@/lib/users";
 import { LEVEL_DISCOUNT_PERCENT } from "@/lib/pricing";
 import { LEVEL_STYLES } from "./level-badge";
 

@@ -1,8 +1,9 @@
-import "server-only";
 import type { SortDir } from "./table-params";
+import { getDb, saveDb } from "./demo-db";
+import { SEED_USERS } from "./seed-data";
 
-// TEMPORARY: demo users kept in code until we add a database.
-// When the database comes in, passwords will be stored hashed, not like this.
+// Demo users (lib/seed-data.ts). Changed price levels are kept in this browser
+// (lib/demo-db.ts) because GitHub Pages has no server or database.
 
 export const PRICE_LEVELS = ["bronze", "silver", "gold"] as const;
 export type PriceLevel = (typeof PRICE_LEVELS)[number];
@@ -24,44 +25,24 @@ export type User =
       level: PriceLevel;
     };
 
-type DemoUser = User & { password: string };
+export type DemoUser = User & { password: string };
 
-export const DEMO_PASSWORD = "demo1234";
+export { DEMO_PASSWORD } from "./seed-data";
 
-const pw = DEMO_PASSWORD;
 
-const users: DemoUser[] = [
-  { id: "u1", email: "staff@ballykeel.example", name: "Ballykeel Counter Staff", role: "staff", password: pw },
-
-  // Garages
-  { id: "u2", email: "murphys@garage.example", name: "Murphy's Garage", role: "customer", customerType: "garage", level: "bronze", password: pw },
-  { id: "u3", email: "obrien@garage.example", name: "O'Brien Motors", role: "customer", customerType: "garage", level: "silver", password: pw },
-  { id: "u4", email: "fitzgerald@garage.example", name: "Fitzgerald's Garage", role: "customer", customerType: "garage", level: "gold", password: pw },
-
-  // Mechanics
-  { id: "u5", email: "daly@mechanic.example", name: "Daly Auto Repairs", role: "customer", customerType: "mechanic", level: "bronze", password: pw },
-  { id: "u6", email: "walsh@mechanic.example", name: "Walsh Mobile Mechanics", role: "customer", customerType: "mechanic", level: "silver", password: pw },
-  { id: "u7", email: "ryan@mechanic.example", name: "Ryan's Car Care", role: "customer", customerType: "mechanic", level: "gold", password: pw },
-
-  // Body shops
-  { id: "u8", email: "lynch@bodyshop.example", name: "Lynch Panel & Paint", role: "customer", customerType: "body_shop", level: "bronze", password: pw },
-  { id: "u9", email: "carroll@bodyshop.example", name: "Carroll Crash Repairs", role: "customer", customerType: "body_shop", level: "silver", password: pw },
-  { id: "u10", email: "kelly@bodyshop.example", name: "Kelly Body Shop", role: "customer", customerType: "body_shop", level: "gold", password: pw },
-];
-
-// Strip the password before anything leaves this file.
+// Strip the password, and use the customer's current level if staff changed it.
 function toPublic(user: DemoUser): User {
   const { password, ...rest } = user;
   void password;
-  return rest;
+  return rest.role === "customer" ? { ...rest, level: getDb().levels[rest.id] ?? rest.level } : rest;
 }
 
 export function listUsers(): User[] {
-  return users.map(toPublic);
+  return SEED_USERS.map(toPublic);
 }
 
 export function findUserById(id: string): User | undefined {
-  const user = users.find((u) => u.id === id);
+  const user = SEED_USERS.find((u) => u.id === id);
   return user && toPublic(user);
 }
 
@@ -76,17 +57,18 @@ export type LevelChange = { id: string; from: PriceLevel; to: PriceLevel };
 // Sets customers' price levels. Returns what actually changed, including each
 // customer's old level so the change can be undone. Customers already on the
 // requested level, and ids that aren't customers, are skipped.
-// TEMPORARY: changes live in memory until the database is added, so they reset
-// when the server restarts. Callers must check the person is staff (see app/actions/customers.ts).
+// Saved in this browser. Callers must check the person is staff (see app/actions/customers.ts).
 export function applyCustomerLevels(entries: { id: string; level: PriceLevel }[]): LevelChange[] {
+  const levels = getDb().levels;
   const changes: LevelChange[] = [];
   for (const { id, level } of entries) {
-    const user = users.find((u) => u.id === id);
+    const user = findUserById(id);
     if (user?.role === "customer" && user.level !== level) {
       changes.push({ id, from: user.level, to: level });
-      user.level = level;
+      levels[id] = level;
     }
   }
+  saveDb();
   return changes;
 }
 
@@ -122,7 +104,7 @@ export function sortCustomers(rows: Customer[], sort: string | undefined, dir: S
 }
 
 export function checkCredentials(email: string, password: string): User | undefined {
-  const user = users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+  const user = SEED_USERS.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
   if (!user || user.password !== password) return undefined;
   return toPublic(user);
 }

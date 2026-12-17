@@ -1,10 +1,14 @@
+"use client";
+
 import { Suspense, type ReactNode } from "react";
-import { requireStaff } from "@/lib/session";
+import { useSearchParams } from "next/navigation";
 import { CUSTOMER_PROFILE_SORT_KEYS, CUSTOMER_TYPE_LABELS, searchCustomers, sortCustomers } from "@/lib/users";
 import { paginate } from "@/lib/paginate";
 import { parseTableParams, type TableParams } from "@/lib/table-params";
 import { SearchBox } from "@/app/ui/search-box";
 import { NoResults, Pagination, SortHeader } from "@/app/ui/table-controls";
+import { Loading } from "@/app/ui/loading";
+import { useSessionUser } from "@/app/ui/use-demo";
 import { StaffHeader } from "../staff-header";
 import { BulkCustomersTable, type CustomerRow } from "./bulk-customers-table";
 
@@ -13,17 +17,19 @@ const BASE_PATH = "/staff/customers";
 // With no sort in the URL, list customers A–Z by name.
 const DEFAULT_SORT = { sort: "name", dir: "asc" } as const;
 
-export default function StaffCustomersPage({ searchParams }: PageProps<"/staff/customers">) {
+export default function StaffCustomersPage() {
   return (
-    <Suspense fallback={<p className="p-10 text-center text-slate-500">Loading…</p>}>
-      <StaffCustomers searchParams={searchParams} />
+    <Suspense fallback={<Loading />}>
+      <StaffCustomers />
     </Suspense>
   );
 }
 
-async function StaffCustomers({ searchParams }: { searchParams: PageProps<"/staff/customers">["searchParams"] }) {
-  const user = await requireStaff();
-  const params = parseTableParams(await searchParams, CUSTOMER_PROFILE_SORT_KEYS, DEFAULT_SORT);
+function StaffCustomers() {
+  const user = useSessionUser("staff");
+  const searchParams = useSearchParams();
+  if (!user) return <Loading />;
+  const params = parseTableParams(Object.fromEntries(searchParams), CUSTOMER_PROFILE_SORT_KEYS, DEFAULT_SORT);
 
   return (
     <>

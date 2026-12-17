@@ -1,21 +1,17 @@
-import { Suspense } from "react";
+"use client";
+
 import Link from "next/link";
-import { requireStaff } from "@/lib/session";
+import { resetDb } from "@/lib/demo-db";
 import { listParts } from "@/lib/parts";
 import { listCustomers, PRICE_LEVELS } from "@/lib/users";
 import { formatDate } from "@/lib/dates";
+import { Loading } from "@/app/ui/loading";
+import { useSessionUser } from "@/app/ui/use-demo";
 import { StaffHeader } from "./staff-header";
 
 export default function StaffPage() {
-  return (
-    <Suspense fallback={<p className="p-10 text-center text-slate-500">Loading…</p>}>
-      <StaffHome />
-    </Suspense>
-  );
-}
-
-async function StaffHome() {
-  const user = await requireStaff();
+  const user = useSessionUser("staff");
+  if (!user) return <Loading />;
 
   const parts = listParts();
   const latestUpload = parts.map((p) => p.uploadedAt).sort().at(-1);
@@ -50,6 +46,19 @@ async function StaffHome() {
             detail={levelCounts.map((l) => `${l.count} ${l.level}`).join(" · ")}
           />
         </div>
+
+        <p className="text-sm text-slate-500">
+          This demo keeps changes in your browser only.{" "}
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm("Reset all parts, uploads and price levels back to the starting data?")) resetDb();
+            }}
+            className="cursor-pointer text-navy-700 underline hover:text-navy-900"
+          >
+            Reset demo data
+          </button>
+        </p>
       </main>
     </>
   );

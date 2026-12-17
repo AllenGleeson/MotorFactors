@@ -1,6 +1,6 @@
-"use server";
+// Staff changes to products. These run in the browser (the demo has no server)
+// but still check who is asking and what was sent, as a server would.
 
-import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/session";
 import { addStock, importParts, setPartsPublished } from "@/lib/parts";
 import { checkPartRows, MAX_CSV_ROWS, type CsvRow, type SkippedRow } from "@/lib/parts-csv";
@@ -10,11 +10,11 @@ export type UploadResult =
   | { ok: true; added: number; updated: number; skipped: SkippedRow[] }
   | { ok: false; error: string };
 
-// Staff upload parts from a CSV. The browser reads the file and lets staff fix or
-// delete bad rows, then sends the rows here. We check them all again (anyone can
-// call this with anything), save the good ones, and report any still bad.
+// Staff upload parts from a CSV. The popup reads the file and lets staff fix or
+// delete bad rows, then sends the rows here. We check them all again, save the
+// good ones, and report any still bad.
 export async function importPartRows(input: unknown): Promise<UploadResult> {
-  const user = await getCurrentUser();
+  const user = getCurrentUser();
   if (!user || user.role !== "staff") return { ok: false, error: "Only staff can upload parts." };
 
   const rows = toCsvRows(input);
@@ -26,7 +26,6 @@ export async function importPartRows(input: unknown): Promise<UploadResult> {
 
   const today = new Date().toISOString().slice(0, 10);
   const { added, updated } = importParts(parts, today);
-  revalidatePath("/staff/products");
   const skipped = checked.filter((row) => !row.part).map(({ line, partNumber, reasons }) => ({ line, partNumber, reasons }));
   return { ok: true, added, updated, skipped };
 }
@@ -48,10 +47,8 @@ function toCsvRows(input: unknown): CsvRow[] | null {
 
 const MAX_STOCK_TO_ADD = 10_000;
 
-// Server actions can be called directly with any arguments, not only from our page,
-// so check who's calling and what they sent, every time.
 async function checkStaffAndIds(partNumbers: unknown): Promise<string[] | BulkResult> {
-  const user = await getCurrentUser();
+  const user = getCurrentUser();
   if (!user || user.role !== "staff") return { ok: false, error: "Only staff can change products." };
   if (
     !Array.isArray(partNumbers) ||
@@ -72,7 +69,6 @@ export async function bulkSetPublished(partNumbers: unknown, published: unknown)
   if (typeof published !== "boolean") return { ok: false, error: "Choose publish or unpublish." };
 
   const changed = setPartsPublished(ids, published);
-  revalidatePath("/staff/products");
   return { ok: true, message: `${published ? "Published" : "Unpublished"} ${plural(changed)}.` };
 }
 
@@ -84,6 +80,5 @@ export async function bulkAddStock(partNumbers: unknown, amount: unknown): Promi
   }
 
   const changed = addStock(ids, amount);
-  revalidatePath("/staff/products");
   return { ok: true, message: `Added ${amount} to the stock of ${plural(changed)}.` };
 }
