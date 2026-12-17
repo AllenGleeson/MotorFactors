@@ -34,7 +34,7 @@ function StaffCustomers() {
   return (
     <>
       <StaffHeader name={user.name} current="/staff/customers" />
-      <main className="mx-auto w-full max-w-6xl space-y-6 px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10 sm:px-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Customer profiles</h1>
         </div>
@@ -47,7 +47,7 @@ function StaffCustomers() {
               initialQuery={params.q}
               sort={params.sort}
               dir={params.dir}
-              placeholder="Name, email or type, e.g. Murphy or body shop"
+              placeholder="Name, email or type"
             />
           }
         />
@@ -76,8 +76,8 @@ function CustomersTable({ params, search }: { params: TableParams; search: React
       headers={
         <>
           <SortHeader label="Customer" sortKey="name" params={params} basePath={BASE_PATH} />
-          <SortHeader label="Type" sortKey="type" params={params} basePath={BASE_PATH} />
-          <SortHeader label="Current level" sortKey="level" params={params} basePath={BASE_PATH} />
+          <SortHeader label="Type" sortKey="type" params={params} basePath={BASE_PATH} className="hidden md:table-cell" />
+          <SortHeader label="Current level" sortKey="level" params={params} basePath={BASE_PATH} className="hidden md:table-cell" />
         </>
       }
       footer={

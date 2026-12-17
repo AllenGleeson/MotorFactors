@@ -84,7 +84,7 @@ export function BulkCustomersTable({
                     <SelectAllCheckbox selection={selection} noun={plural} />
                   </th>
                   {headers}
-                  <th className="px-4 py-2.5 uppercase">Price level</th>
+                  <th className="hidden px-4 py-2.5 uppercase md:table-cell">Price level</th>
                 </tr>
               </thead>
               <tbody>
@@ -100,12 +100,21 @@ export function BulkCustomersTable({
                     <td className="px-4 py-3">
                       <p className="font-medium text-slate-900">{c.name}</p>
                       <p className="text-xs text-slate-500">{c.email}</p>
+                      {/* On phones the type and level dropdown sit under the name instead of their own columns. */}
+                      <p className="text-xs text-slate-500 md:hidden">{c.typeLabel}</p>
+                      <div className="mt-2 md:hidden">
+                        <LevelSelect
+                          value={c.level}
+                          onChange={(level) => setRowChange({ customer: c, level })}
+                          label={`Price level for ${c.name}`}
+                        />
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-slate-700">{c.typeLabel}</td>
-                    <td className="px-4 py-3">
+                    <td className="hidden px-4 py-3 text-slate-700 md:table-cell">{c.typeLabel}</td>
+                    <td className="hidden px-4 py-3 md:table-cell">
                       <LevelBadge level={c.level} showDiscount />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="hidden px-4 py-3 md:table-cell">
                       {/* Always shows the saved level: picking another only asks "Are you sure?",
                           so cancelling leaves it as it was. */}
                       <LevelSelect

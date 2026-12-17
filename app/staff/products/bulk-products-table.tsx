@@ -117,10 +117,15 @@ export function BulkProductsTable({
                         label={`Select ${part.partNumber}`}
                       />
                     </td>
-                    <td className="px-4 py-2 font-mono text-[13px] font-medium whitespace-nowrap text-navy-800">
-                      {part.partNumber}
+                    <td className="px-4 py-2">
+                      <span className="font-mono text-[13px] font-medium whitespace-nowrap text-navy-800">{part.partNumber}</span>
+                      {/* On phones the description and status sit under the part number instead of their own columns. */}
+                      <span className="mt-0.5 block text-slate-700 md:hidden">{part.description}</span>
+                      <span className="mt-1 block md:hidden">
+                        <PublishedPill published={part.published} />
+                      </span>
                     </td>
-                    <td className="px-4 py-2 text-slate-700">{part.description}</td>
+                    <td className="hidden px-4 py-2 text-slate-700 md:table-cell">{part.description}</td>
                     <td className="px-4 py-2 text-right whitespace-nowrap tabular-nums">
                       {formatEuro(part.listPriceCents)}
                     </td>
@@ -129,8 +134,8 @@ export function BulkProductsTable({
                     >
                       {part.stock}
                     </td>
-                    <td className="px-4 py-2 whitespace-nowrap text-slate-500">{formatDate(part.uploadedAt)}</td>
-                    <td className="px-4 py-2">
+                    <td className="hidden px-4 py-2 whitespace-nowrap text-slate-500 md:table-cell">{formatDate(part.uploadedAt)}</td>
+                    <td className="hidden px-4 py-2 md:table-cell">
                       <PublishedPill published={part.published} />
                     </td>
                   </tr>

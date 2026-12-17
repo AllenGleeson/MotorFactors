@@ -41,7 +41,7 @@ function AccountHome() {
         detail={<LevelBadge level={user.level} />}
       />
 
-      <main className="mx-auto w-full max-w-6xl space-y-6 px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10 sm:px-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Parts &amp; prices</h1>
           <p className="mt-1 text-slate-500">
@@ -97,7 +97,7 @@ function PartsTable({ level, params }: { level: PriceLevel; params: TableParams 
               <SortHeader label="Part no." sortKey="part" params={params} basePath={BASE_PATH} />
               <SortHeader label="Description" sortKey="description" params={params} basePath={BASE_PATH} className="hidden sm:table-cell" />
               <SortHeader label="Price" sortKey="price" params={params} basePath={BASE_PATH} align="right" />
-              <SortHeader label="Stock" sortKey="stock" params={params} basePath={BASE_PATH} />
+              <SortHeader label="Stock" sortKey="stock" params={params} basePath={BASE_PATH} className="hidden sm:table-cell" />
             </tr>
           </thead>
           <tbody>
@@ -107,8 +107,11 @@ function PartsTable({ level, params }: { level: PriceLevel; params: TableParams 
                   <span className="font-mono text-[13px] font-medium whitespace-nowrap text-navy-800">
                     {row.partNumber}
                   </span>
-                  {/* On phones the description sits under the part number instead of its own column. */}
+                  {/* On phones the description and stock sit under the part number instead of their own columns. */}
                   <span className="mt-0.5 block text-slate-700 sm:hidden">{row.description}</span>
+                  <span className="mt-1 block sm:hidden">
+                    <StockPill stock={row.stock} />
+                  </span>
                 </td>
                 <td className="hidden px-4 py-2 text-slate-700 sm:table-cell">{row.description}</td>
                 <td className="px-4 py-2 text-right whitespace-nowrap tabular-nums">
@@ -119,7 +122,7 @@ function PartsTable({ level, params }: { level: PriceLevel; params: TableParams 
                     {formatEuro(row.listPriceCents)}
                   </span>
                 </td>
-                <td className="px-4 py-2">
+                <td className="hidden px-4 py-2 sm:table-cell">
                   <StockPill stock={row.stock} />
                 </td>
               </tr>

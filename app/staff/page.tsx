@@ -24,7 +24,7 @@ export default function StaffPage() {
   return (
     <>
       <StaffHeader name={user.name} current="/staff" />
-      <main className="mx-auto w-full max-w-6xl space-y-6 px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10 sm:px-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Staff dashboard</h1>
           <p className="mt-1 text-slate-500">Manage the parts list and customer price levels.</p>

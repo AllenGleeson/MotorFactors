@@ -36,7 +36,7 @@ function StaffProducts() {
   return (
     <>
       <StaffHeader name={user.name} current="/staff/products" />
-      <main className="mx-auto w-full max-w-6xl space-y-6 px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10 sm:px-6">
         <div className="flex items-center justify-between gap-4">
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Products</h1>
           <UploadPartsButton />
@@ -71,11 +71,11 @@ function ProductsTable({ params, search }: { params: TableParams; search: ReactN
       headers={
         <>
           <SortHeader label="Part no." sortKey="part" params={params} basePath={BASE_PATH} />
-          <SortHeader label="Description" sortKey="description" params={params} basePath={BASE_PATH} />
+          <SortHeader label="Description" sortKey="description" params={params} basePath={BASE_PATH} className="hidden md:table-cell" />
           <SortHeader label="List price" sortKey="list" params={params} basePath={BASE_PATH} align="right" />
           <SortHeader label="Stock" sortKey="stock" params={params} basePath={BASE_PATH} align="right" />
-          <SortHeader label="Uploaded" sortKey="uploaded" params={params} basePath={BASE_PATH} />
-          <SortHeader label="Status" sortKey="published" params={params} basePath={BASE_PATH} />
+          <SortHeader label="Uploaded" sortKey="uploaded" params={params} basePath={BASE_PATH} className="hidden md:table-cell" />
+          <SortHeader label="Status" sortKey="published" params={params} basePath={BASE_PATH} className="hidden md:table-cell" />
         </>
       }
       footer={

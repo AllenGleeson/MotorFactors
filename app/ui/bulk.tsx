@@ -121,10 +121,11 @@ export function SelectionBar({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="min-w-0 flex-1">{search}</div>
+      {/* On phones the search bar gets a row of its own; from md up it sits beside the Actions button. */}
+      <div className="w-full min-w-0 md:w-auto md:flex-1">{search}</div>
       {/* Always takes up the same space (hidden when empty) so the search box never changes width. */}
       <p
-        className={`w-48 text-right text-sm whitespace-nowrap text-slate-500 tabular-nums ${
+        className={`flex-1 text-sm whitespace-nowrap text-slate-500 tabular-nums md:w-48 md:flex-none md:text-right ${
           selection.selected.length === 0 ? "invisible" : ""
         }`}
       >

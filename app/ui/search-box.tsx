@@ -16,7 +16,7 @@ export function SearchBox({
   initialQuery,
   sort,
   dir,
-  placeholder = "Part number or description, e.g. BRK-1042 or brake pads",
+  placeholder = "Part number or description",
 }: {
   basePath: string; // the page the table is on, e.g. "/account"
   initialQuery: string;
@@ -60,7 +60,7 @@ export function SearchBox({
       <div className="flex flex-1 overflow-hidden rounded-xl border border-slate-300 bg-white shadow-xs focus-within:border-navy-600 focus-within:ring-4 focus-within:ring-navy-100">
         <label
           htmlFor="part-search"
-          className="flex items-center gap-2 border-r border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-600"
+          className="flex items-center gap-2 border-r border-slate-200 bg-slate-50 px-3 text-sm sm:px-4 font-medium text-slate-600"
         >
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="size-4 text-slate-400">
             <path
@@ -69,7 +69,8 @@ export function SearchBox({
               clipRule="evenodd"
             />
           </svg>
-          Search
+          {/* Just the icon on phones, to leave room for typing; still read out by screen readers. */}
+          <span className="sr-only sm:not-sr-only">Search</span>
         </label>
         <input
           ref={inputRef}
