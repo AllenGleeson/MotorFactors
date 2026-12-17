@@ -3,8 +3,8 @@ import type { PriceLevel } from "./users";
 import { SEED_PARTS } from "./seed-data";
 
 // The demo's "database". GitHub Pages only serves files (no server), so everything
-// is kept in this browser's localStorage: changes survive a refresh, but each
-// browser has its own copy and nobody else sees them. The `server-version` git
+// is kept in this tab's sessionStorage: changes survive a refresh but are gone
+// when the tab is closed, and each tab has its own copy. The `server-version` git
 // branch has the version with a server, where this would be a real database.
 
 export type Db = {
@@ -27,7 +27,7 @@ const listeners = new Set<() => void>();
 function load(): Db {
   if (typeof window === "undefined") return fresh(); // during the build: starting data
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = sessionStorage.getItem(STORAGE_KEY);
     return saved ? { ...fresh(), ...JSON.parse(saved) } : fresh();
   } catch {
     return fresh(); // unreadable or blocked storage: start again
@@ -42,7 +42,7 @@ export function getDb(): Db {
 // Call after changing anything from getDb(): saves it and redraws the page.
 export function saveDb() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(getDb()));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(getDb()));
   } catch {
     // Storage full or blocked: the change still shows until the page is reloaded.
   }
@@ -56,20 +56,11 @@ export function resetDb() {
   saveDb();
 }
 
-// For useSyncExternalStore (app/ui/use-demo.ts). Also picks up changes made in
-// another tab of the same browser.
+// For useSyncExternalStore (app/ui/use-demo.ts).
 export function subscribe(listener: () => void) {
   listeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key !== STORAGE_KEY) return;
-    db = load();
-    version++;
-    listener();
-  };
-  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
   };
 }
 

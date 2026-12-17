@@ -24,7 +24,7 @@ level: Bronze (10% off list), Silver (15%) or Gold (20%). All prices are ex VAT.
 | --- | --- |
 | Next.js, React | Pages, exported as a static site |
 | Tailwind CSS | Styling |
-| Browser local storage | Stands in for a database in the demo |
+| Browser session storage | Stands in for a database in the demo |
 | GitHub Actions, Pages | Lint, test, build and publish on every push to `main` |
 | Vitest | Automated tests |
 
@@ -91,8 +91,10 @@ GitHub Pages can only serve files; it can't run a server. So this version runs e
 the browser:
 
 - The data starts from [`lib/seed-data.ts`](lib/seed-data.ts). Changes (uploads, publishing,
-  levels) are saved in the browser's local storage. They survive a refresh, but each browser
-  has its own copy. *Reset demo data* on the login page or the staff dashboard starts again.
+  levels) and who's logged in are saved in the tab's session storage. They survive a refresh
+  but are gone when the tab is closed, and each tab has its own copy, so a change made as
+  staff in one tab won't show in another. *Reset demo data* on the login page or the staff
+  dashboard starts again.
 - Login is checked in the browser. **That is not secure**: anyone can read the demo
   passwords in the page's code, or change who they're logged in as in the browser's dev tools.
   That's fine for made-up accounts, not for real ones.
