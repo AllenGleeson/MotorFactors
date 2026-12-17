@@ -4,7 +4,7 @@ import type { ParsedPart } from "./parts-csv";
 
 // TEMPORARY: starting parts kept in code (and uploads kept in memory) until the
 // database is added, so everything resets when the server restarts.
-// Based on the sample in the brief, plus extra rows. Two sample rows are left out
+// Based on a sample parts list, plus extra rows. Two sample rows are left out
 // on purpose because they're bad data the upload skips:
 //   EXH-7710 has no list price; BRK-1042 appears twice at different prices
 //   (we keep the first, 48.50, here).
