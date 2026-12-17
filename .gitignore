@@ -32,9 +32,16 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
+
+# the job brief: kept locally, not published
+/docs/WDI Junior Developer Practical Task.pdf
+
+# created by an editor extension, not part of the project
+/.github/modernize/
 
 # typescript
 *.tsbuildinfo
